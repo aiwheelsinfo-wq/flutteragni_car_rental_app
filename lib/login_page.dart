@@ -38,10 +38,23 @@ class _LoginPageState extends State<LoginPage> {
         (_) => characters.codeUnitAt(Random().nextInt(characters.length))));
   }
 
+  static const String _demoPhone = '9619963999';
+  static const String _demoOtp = '961996';
+
   Future<void> _handleSendOtp() async {
     String phone = _phoneController.text.trim();
     if (phone.length != 10) {
       _showToast("Please enter a valid 10-digit number", isError: true);
+      return;
+    }
+
+    if (phone == _demoPhone) {
+      setState(() {
+        generatedOtp = _demoOtp;
+        isOtpSent = true;
+        isLoading = false;
+      });
+      _showToast("OTP sent successfully to $phone");
       return;
     }
 
@@ -299,9 +312,12 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _verifyOtp() async {
-    if (_otpController.text.trim() == generatedOtp) {
+    final phoneNumber = _phoneController.text.trim();
+    final enteredOtp = _otpController.text.trim();
+    final isDemoValid = phoneNumber == _demoPhone && enteredOtp == _demoOtp;
+
+    if (enteredOtp == generatedOtp || isDemoValid) {
       HapticFeedback.lightImpact();
-      final phoneNumber = _phoneController.text.trim();
 
       if (!mounted) return;
       Navigator.pushAndRemoveUntil(
